@@ -1,0 +1,35 @@
+using System;
+using static Move;
+using static Ability;
+
+static Fighter New(Ability type) => new Fighter { health=10,maxHealth=10,critical=2,damage=2,shield=2,ability=type };
+static Duel Test(Ability type) => new Duel { fighters=new[]{New(type),New(Heal)} };
+static void Check(bool pass,string title)
+{
+    if(!pass) throw new Exception(title);
+    Console.WriteLine("PASS " + title);
+}
+var d=Test(Parry);
+for(int i=0;i<5;i++) d.Resolve(Left,Left);
+Check(d.duration==500 && d.fighters[0].health==10,"clash floor");
+d.Resolve(Skill,Up);
+Check(d.duration==2000 && d.fighters[1].health==4 && d.fighters[0].health==10,"parry");
+d.Resolve(Skill,Right); d.Resolve(Skill,Left);
+Check(d.fighters[0].skillLock==1,"parry lock");
+d=Test(Dodge);
+d.Resolve(Skill,Right); d.Resolve(Left,Right);
+Check(d.fighters[1].health==6 && d.fighters[0].health==8,"dodge critical");
+for(int i=0;i<3;i++) d.Resolve(Skill,Right);
+Check(d.fighters[0].skillLock==2,"dodge lock");
+d=Test(Bash);
+d.Resolve(Skill,Up);
+Check(d.fighters[0].health==10 && d.fighters[1].health==8 && d.fighters[0].skillLock==2,"bash");
+d=Test(Heal);
+d.Resolve(None,Up); d.Resolve(Skill,None);
+Check(d.fighters[0].health==9 && d.fighters[0].skillLock==2,"heal");
+d=Test(Parry);
+d.Resolve(Up,None); d.Resolve(Up,None); d.Resolve(Up,None);
+Check(d.fighters[0].upLock==3 && d.fighters[1].health==2,"up lock");
+d=Test(Parry);
+for(int i=0;i<6;i++) d.Resolve(None,Skill);
+Check(d.Finished && d.fighters[0].health==0,"inactivity");
