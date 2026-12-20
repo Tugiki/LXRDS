@@ -272,7 +272,7 @@ MonoBehaviour:
   cloth: {r: 0.40392157, g: 0.25490198, b: 0.654902, a: 1}
   stats:
     health: 10
-    damage: 2
+    damage: 1
     shield: 0
     wins: 1
     slot: 0

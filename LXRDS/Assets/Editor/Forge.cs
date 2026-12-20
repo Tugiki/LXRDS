@@ -60,7 +60,7 @@ public static class Forge
             var root=Root(names[i]);
             var hero=root.gameObject.AddComponent<Hero>();
             hero.title=names[i]; hero.skill=skills[i]; hero.description=descriptions[i];
-            hero.stats=new Entry {health=10,damage=2,critical=2,wins=i,ability=(Ability)i};
+            hero.stats=new Entry {health=10,damage=1,critical=2,wins=i,ability=(Ability)i};
             hero.cloth=Tint(colors[i]);
             var body=hero.body=Root("Torso",root,0,1,0);
             Part(body,colors[i],0,.07f,.18f,.62f,1.12f,.08f);

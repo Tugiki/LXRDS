@@ -2,7 +2,7 @@
     "heroes": [
         {
             "health": 10,
-            "damage": 2,
+            "damage": 1,
             "shield": 0,
             "wins": 0,
             "slot": 0,
@@ -12,7 +12,7 @@
         },
         {
             "health": 10,
-            "damage": 2,
+            "damage": 1,
             "shield": 0,
             "wins": 1,
             "slot": 0,
@@ -22,7 +22,7 @@
         },
         {
             "health": 10,
-            "damage": 2,
+            "damage": 1,
             "shield": 0,
             "wins": 2,
             "slot": 0,
@@ -32,7 +32,7 @@
         },
         {
             "health": 10,
-            "damage": 2,
+            "damage": 1,
             "shield": 0,
             "wins": 3,
             "slot": 0,
