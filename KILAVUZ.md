@@ -16,7 +16,7 @@ Bu geliştirme paketi yerel test içindir. HTTP şifrelenmez. Sunucuyu internete
 
 ## Oynanış
 
-Son seçilen geçerli hamle tur kapanınca uygulanır. Aynı yön çarpışır ve seçim süresi 2 saniyeden yarımşar saniye azalarak 0,5 saniyeye iner. Diğer sonuçlar süreyi sıfırlar. Tur animasyonu ayrıca 0,8 saniyedir. Yukarı hamle 2 kat vurur. Ardından 1 tur kilitlenir. İki başarılı yukarı denemesinden sonra kilit 3 tura çıkar. Aradaki yan hamleler sayacı bozmaz. İki tarafın da canı biterse beraberlik olur. 6 boş tur, maçtan çıkış veya 4 saniyeyi aşan bağlantı kaybı yenilgi sayılır.
+Son seçilen geçerli hamle tur kapanınca uygulanır. Aynı yön çarpışır ve seçim süresi 2 saniyeden yarımşar saniye azalarak 0,5 saniyeye iner. Diğer sonuçlar süreyi sıfırlar. Tur animasyonu ayrıca 1,1 saniyedir. Yukarı hamle 2 kat vurur. Ardından 1 tur kilitlenir. İki başarılı yukarı denemesinden sonra kilit 3 tura çıkar. Aradaki yan hamleler sayacı bozmaz. İki tarafın da canı biterse beraberlik olur. 6 boş tur, maçtan çıkış veya 4 saniyeyi aşan bağlantı kaybı yenilgi sayılır.
 
 | Sınıf | Zafer | Yetenek |
 |---|---:|---|
@@ -38,3 +38,7 @@ LXRDS nesnesindeki Game bileşeninde Heroes, Items, Server ve üç ses alanı bu
 - Sunucu kaynağı Server/Program.cs, ortak kurallar LXRDS/Assets/Scripts/Combat.cs içindedir. Tests klasöründe `dotnet run` ile kuralları doğrula. Sunucuyu yeniden derlemek için Server içinde `dotnet publish -c Release -o ../PvP` çalıştır.
 
 Bu ilk sürümde karakterler geometrik parçalardan oluşur. Animasyonlar kodla üretilir. Bazı ekipmanlar ortak model kullanır. Eldiven yuvası kol üstü plakaları değiştirir. Sınıf ücretleri zafer eşiğidir, zafer harcanmaz.
+
+## Vuruş geri bildirimi
+
+LXRDS nesnesinin Game bileşeninde Combat feedback bölümünden Hurt Sound, Hurt Volume, Blood Drops ve Hit Color değerlerini düzenleyebilirsin. Ses alanı boşken oyun kısa bir “ugh” sesi sentezler. Blood Drops değerini 0 yapmak kan damlacıklarını kapatır. Darbe, animasyon başladıktan 0,46 saniye sonra gerçekleşir. Bu sürümle birlikte güncel PvP sunucusunu kullan.

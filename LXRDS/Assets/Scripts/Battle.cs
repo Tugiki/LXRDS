@@ -38,11 +38,12 @@ public partial class Game
         arms.transform.SetParent(view.transform,false);
         arms.transform.localPosition=new Vector3(0,-1.015f,.87f);
         arms.transform.localRotation=Quaternion.Euler(0,180,0);
-        arms.transform.localScale=new Vector3(.66f,.72f,.72f);
+        arms.transform.localScale=new Vector3(.59f,.72f,.69f);
         arms.rightArm.localRotation=Quaternion.Euler(-9,-25,0);
         arms.leftArm.localRotation=Quaternion.Euler(-9,25,0);
         arms.mounts[0].rotation=Quaternion.Euler(65,0,12);
         arms.mounts[1].rotation=Quaternion.identity;
+        reveal=0;
         RememberPose();
         RefreshFight();
     }
@@ -53,7 +54,7 @@ public partial class Game
     }
     void RefreshFight()
     {
-        Say("Fight/Health","SEN   "+Me.health+" / "+Me.maxHealth+"           "+heroes[Rival.hero].title+"   "+Rival.health+" / "+Rival.maxHealth);
+        if(!pendingImpact) Say("Fight/Health","SEN   "+Me.health+" / "+Me.maxHealth+"           "+heroes[Rival.hero].title+"   "+Rival.health+" / "+Rival.maxHealth);
         Say("Fight/Round","TUR  "+duel.round+(Me.empowered?"    •    KRİTİK":""));
         foreach(Move m in new[]{Move.Left,Move.Right,Move.Up,Move.Skill})
         {
@@ -69,9 +70,9 @@ public partial class Game
     void Resolve()
     {
         choice=Move.None;
-        reveal=Time.unscaledTime+.8f;
-        RefreshFight();
+        reveal=Time.unscaledTime+AnimationSeconds;
         Impact();
+        RefreshFight();
     }
     void Update()
     {

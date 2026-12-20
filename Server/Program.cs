@@ -20,11 +20,13 @@ void Tick(long now)
         for (int i = 0; i < 2; i++)
             if (now - pair[i].seen > 4000 || pair[i].quit)
                 match.game.fighters[i].health = 0;
+        if (match.game.Finished)
+            foreach (var fighter in match.game.fighters) { fighter.damageTaken = 0; fighter.last = Move.None; }
         if (!match.game.Finished && now >= match.end)
         {
             match.game.Resolve(pair[0].choice, pair[1].choice);
             pair[0].choice = pair[1].choice = Move.None;
-            match.end = now + 800 + match.game.duration;
+            match.end = now + Duel.AnimationMs + match.game.duration;
         }
         if (!match.game.Finished) continue;
         for (int i = 0; i < 2; i++)

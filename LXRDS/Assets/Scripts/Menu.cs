@@ -88,6 +88,7 @@ public partial class Game
     void SoundLabel()=>Say("Settings/Sound/Caption",audioSource.mute?"Ses kapalı":"Ses açık");
     void Show(string id)
     {
+        if(screen=="Fight") HideBurst();
         screen=id;
         foreach(Transform t in ui) t.gameObject.SetActive(t.name==id);
         if(model) Destroy(model.gameObject);

@@ -7,7 +7,7 @@ public enum Ability { Parry, Dodge, Bash, Heal }
 public class Fighter
 {
     public int hero, health, maxHealth, damage, shield, idle, upLock, skillLock;
-    public int upHits, failures, dodges;
+    public int upHits, failures, dodges, damageTaken;
     public float critical;
     public Ability ability;
     public bool empowered;
@@ -63,6 +63,7 @@ public class Fighter
 
     public void ApplyHit(int received, int dealt)
     {
+        damageTaken = received;
         health = idle >= 6 ? 0 : Math.Max(0, health - received);
         if (last != Move.Up) return;
         upHits = dealt > 0 ? upHits + 1 : 0;
@@ -73,6 +74,7 @@ public class Fighter
 [Serializable]
 public class Duel
 {
+    public const int AnimationMs = 1100;
     public Fighter[] fighters;
     public int round = 1, duration = 2000;
     public bool clash;

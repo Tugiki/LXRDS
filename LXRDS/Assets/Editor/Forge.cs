@@ -58,6 +58,7 @@ public static class Forge
         for(int i=0;i<4;i++)
         {
             var root=Root(names[i]);
+            root.localScale=new Vector3(.89f,1f,.95f);
             var hero=root.gameObject.AddComponent<Hero>();
             hero.title=names[i]; hero.skill=skills[i]; hero.description=descriptions[i];
             hero.stats=new Entry {health=10,damage=1,critical=2,wins=i,ability=(Ability)i};
