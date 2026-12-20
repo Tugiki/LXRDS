@@ -42,3 +42,9 @@ Bu ilk sürümde karakterler geometrik parçalardan oluşur. Animasyonlar kodla 
 ## Vuruş geri bildirimi
 
 LXRDS nesnesinin Game bileşeninde Combat feedback bölümünden Hurt Sound, Hurt Volume, Blood Drops ve Hit Color değerlerini düzenleyebilirsin. Ses alanı boşken oyun kısa bir “ugh” sesi sentezler. Blood Drops değerini 0 yapmak kan damlacıklarını kapatır. Darbe, animasyon başladıktan 0,46 saniye sonra gerçekleşir. Bu sürümle birlikte güncel PvP sunucusunu kullan.
+
+## Can barları ve geri sayım
+
+Hierarchy içinde LXRDS nesnesini seç. Game bileşenindeki Hud grubundan oyuncu ve rakip renklerini, sayaç renklerini, metinleri, büyüme miktarını (Punch) ve ses düzeyini (Tick Volume) değiştirebilirsin. Tick, Final Tick ve Release alanlarına ayrı ses klipleri atanabilir. Ses düzeyini 0 yapmak yalnızca geri sayım seslerini kapatır.
+
+Barlar darbe anında güncellenir. Beyaz iz kaybedilen canı, işaretli sayı net can değişimini gösterir. Can %25 veya altına inince sayı nabız gibi atar. Zaman halkası her tur o turdaki gerçek seçim süresine göre boşalır.

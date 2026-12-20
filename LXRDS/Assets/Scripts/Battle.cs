@@ -45,6 +45,7 @@ public partial class Game
         arms.mounts[1].rotation=Quaternion.identity;
         reveal=0;
         RememberPose();
+        InitHud();
         RefreshFight();
     }
     void Choose(Move move)
@@ -54,7 +55,11 @@ public partial class Game
     }
     void RefreshFight()
     {
-        if(!pendingImpact) Say("Fight/Health","SEN   "+Me.health+" / "+Me.maxHealth+"           "+heroes[Rival.hero].title+"   "+Rival.health+" / "+Rival.maxHealth);
+        if(!pendingImpact)
+        {
+            myBar.Sync(Me.health);
+            rivalBar.Sync(Rival.health);
+        }
         Say("Fight/Round","TUR  "+duel.round+(Me.empowered?"    •    KRİTİK":""));
         foreach(Move m in new[]{Move.Left,Move.Right,Move.Up,Move.Skill})
         {
@@ -85,14 +90,14 @@ public partial class Game
         }
         float left=deadline-now;
         Animate(now);
-        if(now<reveal) {Say("Fight/Clock",duel.clash?"CLASH":"GO"); return;}
+        TickHud(now,left);
+        if(now<reveal) return;
         if(duel.Finished)
         {
             online=false;
             End(Me.health==Rival.health?"Berabere":Me.health>0?"Zafer":"Yenilgi");
             return;
         }
-        Say("Fight/Clock",left>0?Mathf.CeilToInt(left).ToString():"GO");
         if(left<=0 && !online)
         {
             var bot=(Move)Random.Range(1,5);
