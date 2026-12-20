@@ -66,8 +66,17 @@ public partial class Game
         hitOverlay.color=Color.clear;
         HideBurst();
     }
+    [Header("Sword audio")]
+    public AudioClip[] swings, clangs;
+    bool swingQueued;
+    static bool Striking(Fighter f) => f.last>=Move.Left && f.last<=Move.Up;
+    void PlayVariation(AudioClip[] clips)
+    {
+        PlayClip(clips[Random.Range(0,clips.Length)]);
+    }
     void Impact()
     {
+        swingQueued=Striking(Me)||Striking(Rival);
         pendingImpact=Me.last!=Move.None || Rival.last!=Move.None;
     }
     static float Ease(float start,float end,float time)
@@ -80,11 +89,23 @@ public partial class Game
         // Keep the contact frame nearly still for 100 ms, then blend back to guard.
         if(duel.clash) elapsed-=Mathf.Clamp(elapsed-Contact,0,.1f)*.94f;
         float after=elapsed-Contact;
+        if(pendingImpact && swingQueued && elapsed>=.316f)
+        {
+            PlayVariation(swings);
+            swingQueued=false;
+        }
         if(pendingImpact && after>=0)
         {
             pendingImpact=false;
             RefreshFight();
-            PlayClip(duel.clash?clashSound:attackSound);
+            bool parried=(Striking(Me) && Rival.Blocks(Me.last) && Rival.ability!=Ability.Dodge) ||
+                         (Striking(Rival) && Me.Blocks(Rival.last) && Me.ability!=Ability.Dodge);
+            if(duel.clash || parried)
+            {
+                if(clashSound) PlayClip(clashSound);
+                else PlayVariation(clangs);
+            }
+            if(Me.damageTaken+Rival.damageTaken>0) PlayClip(attackSound);
             if(duel.clash) Burst(true,false,now);
             else if(Me.damageTaken>0 || Rival.damageTaken>0)
             {
@@ -234,11 +255,18 @@ public partial class Game
     }
 
     void PlayClip(AudioClip clip){ if(clip) audioSource.PlayOneShot(clip); }
+    static AudioClip[] LoadSet(string name)
+    {
+        var clips=new AudioClip[3];
+        for(int i=0;i<clips.Length;i++) clips[i]=Resources.Load<AudioClip>("Combat/"+name+i);
+        return clips;
+    }
     void PrepareSounds()
     {
         if(!hurtSound) hurtSound=Grunt();
-        if(!clashSound) clashSound=Tone(980, .53f);
-        if(!attackSound) attackSound=Tone(116,.19f);
+        if(swings==null || swings.Length==0) swings=LoadSet("Swing");
+        if(clangs==null || clangs.Length==0) clangs=LoadSet("Steel");
+        if(!attackSound) attackSound=Resources.Load<AudioClip>("Combat/Impact");
         if(!buttonSound) buttonSound=Tone(425,.066f);
     }
     AudioClip Tone(float hz,float duration)
