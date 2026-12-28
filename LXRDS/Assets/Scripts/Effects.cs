@@ -15,9 +15,11 @@ public partial class Game
     Image hitOverlay;
     Transform[] particles;
     Vector3[] velocities;
+    readonly Vector3[] origins=new Vector3[48];
+    readonly float[] radius=new float[48];
     Material sparks, blood;
     int activeCount;
-    float burstTime;
+
 
     sealed class Rig
     {
@@ -43,7 +45,7 @@ public partial class Game
             foreach(var part in parts)
             {
                 if(!part.enabled) continue;
-                if(colored) tint.SetColor("_Color",Color.LerpUnclamped(part.sharedMaterial.color,color*2.3f,amount));
+                if(colored) tint.SetColor("_Color",Color.LerpUnclamped(Color.white,new Color(2.45f,.27f,.22f),amount));
                 part.SetPropertyBlock(colored?tint:null);
             }
         }
@@ -51,6 +53,7 @@ public partial class Game
     void RememberPose()
     {
         playerRig=new Rig(arms);
+        PrepareTrails();
         enemyRig=new Rig(model);
         pendingImpact=false;
         if(!hitOverlay)
@@ -59,7 +62,7 @@ public partial class Game
             hitOverlay=layer.GetComponent<Image>();
             layer.transform.SetParent(Page("Fight"),false);
             layer.transform.SetAsFirstSibling();
-            hitOverlay.rectTransform.sizeDelta=new Vector2(2500,3200);
+            ApplyVignette();
             hitOverlay.raycastTarget=false;
             CreateParticles();
         }
@@ -113,59 +116,23 @@ public partial class Game
                 Burst(false,Me.damageTaken>0,now);
             }
         }
-        float flash=after<0?0:1-Ease(.035f,.255f,after);
+        float flash=after<0?0:1-Ease(.085f,.345f,after);
         float recoil=Ease(0,.075f,after)*(1-Ease(.075f,.45f,after));
         Pose(playerRig,Me,elapsed,flash,recoil,true);
         Pose(enemyRig,Rival,elapsed,flash,recoil,false);
-        hitOverlay.color=new Color(1,0,0,Me.damageTaken>0?.21f*flash:0);
-        UpdateBurst(now-burstTime);
-    }
-    void Pose(Rig rig,Fighter f,float time,float flash,float recoil,bool local)
-    {
-        var actor=rig.actor;
-        bool hit=f.damageTaken>0;
-        if(!hit) recoil=0;
-        rig.Flash(hitColor,hit?flash:0);
-        float wind=Ease(0,.34f,time);
-        float cut=Ease(.34f,.57f,time);
-        float reset=1-Ease(.60f,1f,time);
-        float reach=Ease(.31f,.5f,time)*reset;
-        float arc=(wind-2*cut)*reset;
-        float guard=wind*reset;
-        bool upper=f.last==Move.Up;
-        bool skill=f.last==Move.Skill;
-        bool dodge=skill && f.ability==Ability.Dodge;
-        bool attack=f.last!=Move.None && !skill;
-        float side=f.last==Move.Left?-1:f.last==Move.Right?1:0;
-        float twist=side*arc;
-        float raise=upper?wind*(1-cut)*reset:0;
-        float thrust=attack?reach:skill && f.ability==Ability.Bash?reach*.55f:0;
-        float block=skill && !dodge?guard:0;
-        float retreat=(attack?wind*(1-cut)*reset*.12f:0)+recoil*.23f;
-        // The camera rig faces the opposite way and has less space for its swing.
-        float travel=thrust*.69f-retreat;
-        actor.transform.localPosition=rig.start+new Vector3(
-            dodge?guard*(local?.14f:.61f):0,-.06f*reach,
-            local?travel*.24f:-travel);
-        actor.body.localRotation=Quaternion.Euler(9*recoil-7*thrust,twist*(local?19:32),-7*recoil);
-        float lift=raise*(local?42:94)+guard*(attack?18:0)+block*36-12*recoil;
-        float sweep=twist*(local?36:58);
-        actor.rightArm.localRotation=Quaternion.Euler(lift,sweep,-twist*27)*rig.main;
-        bool heavy=f.ability==Ability.Parry || f.ability==Ability.Heal;
-        actor.leftArm.localRotation=Quaternion.Euler(heavy?lift:block*51-9*reach,
-            heavy?sweep:9*reach,heavy?-twist*27:0)*rig.off;
-        actor.mounts[0].localRotation=Quaternion.Euler(raise*28-reach*(local?21:48),0,
-            twist*54+block*48)*rig.weapon;
+        SweepTrails(elapsed);
+        ShowImpact(after,now);
+        UpdateBurst(Mathf.Max(0,after));
     }
     void CreateParticles()
     {
         sparks=new Material(Shader.Find("UI/Default")) {color=new Color(1,.68f,.16f)};
-        blood=new Material(sparks) {color=new Color(.8f,.018f,.033f)};
+        blood=new Material(sparks) {color=new Color(.66f,.011f,.025f)};
         particles=new Transform[48];
         velocities=new Vector3[particles.Length];
         for(int i=0;i<particles.Length;i++)
         {
-            var bit=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var bit=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(bit.GetComponent<Collider>());
             bit.name="Impact particle";
             bit.transform.SetParent(transform);
@@ -181,7 +148,7 @@ public partial class Game
     void Burst(bool clash,bool localHit,float now)
     {
         HideBurst();
-        burstTime=now;
+
         int count=Mathf.Clamp(bloodDrops,0,24);
         activeCount=clash?18:count*(localHit && Rival.damageTaken>0?2:1);
         for(int i=0;i<activeCount;i++)
@@ -191,29 +158,31 @@ public partial class Game
             bit.gameObject.SetActive(true);
             bit.GetComponent<Renderer>().sharedMaterial=clash?sparks:blood;
             bit.position=clash?view.transform.position+Vector3.forward*2:
-                near?view.transform.position+new Vector3(.06f,-.12f,.92f):
-                model.transform.position+new Vector3(0,1.32f,-.43f);
+                near?view.transform.position+new Vector3(-.123f,-.096f,.88f):
+                new Vector3(Me.last==Move.Left?-.144f:.144f,Me.last==Move.Up?1.55f:1.25f,-1.08f);
             velocities[i]=new Vector3(Random.Range(-1.6f,1.6f),Random.Range(-.55f,1.75f),
                 Random.Range(-.85f,.2f))*(near?.46f:clash?1.6f:1);
-            bit.localScale=Vector3.one*(near?.014f:clash?.012f:.033f);
+            origins[i]=bit.position+Random.insideUnitSphere*(near?.029f:.074f);
+            radius[i]=(near?.012f:clash?.012f:.027f)*Random.Range(.51f,1.3f);
         }
     }
     void UpdateBurst(float age)
     {
-        if(age>.4f || screen!="Fight"){HideBurst(); return;}
-        float dt=Time.unscaledDeltaTime;
+        if(age>.57f || screen!="Fight"){HideBurst(); return;}
+
         for(int i=0;i<activeCount;i++)
         {
             var bit=particles[i];
-            velocities[i].y-=dt*6;
-            bit.position+=velocities[i]*dt;
-            bit.rotation=Quaternion.LookRotation(velocities[i]);
-            float width=bit.localScale.x;
-            bit.localScale=new Vector3(width,width,width*(duel.clash?7:2.2f)*(1-age/.4f));
+            bit.position=origins[i]+velocities[i]*age-Vector3.up*(3*age*age);
+            bit.rotation=Quaternion.LookRotation(velocities[i]-Vector3.up*(6*age));
+            float width=radius[i]*(1-Ease(.27f,.57f,age));
+            bit.localScale=new Vector3(width,width,width*(duel.clash?7:2.65f)*(1-age/.57f));
         }
     }
     void OnDestroy()
     {
+        ClearTrails();
+        if(wound) Destroy(wound);
         if(sparks) Destroy(sparks);
         if(blood) Destroy(blood);
     }

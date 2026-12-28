@@ -41,7 +41,11 @@ Bu ilk sürümde karakterler geometrik parçalardan oluşur. Animasyonlar kodla 
 
 ## Vuruş geri bildirimi
 
-LXRDS nesnesinin Game bileşeninde Combat feedback bölümünden Hurt Sound, Hurt Volume, Blood Drops ve Hit Color değerlerini düzenleyebilirsin. Ses alanı boşken oyun kısa bir “ugh” sesi sentezler. Blood Drops değerini 0 yapmak kan damlacıklarını kapatır. Darbe, animasyon başladıktan 0,46 saniye sonra gerçekleşir. Bu sürümle birlikte güncel PvP sunucusunu kullan.
+LXRDS nesnesinin Game bileşeninde Combat feedback bölümünden Hurt Sound, Hurt Volume ve Blood Drops değerlerini düzenleyebilirsin. Ses alanı boşken oyun kısa bir “ugh” sesi sentezler. Blood Drops değerini 0 yapmak kan damlacıklarını kapatır. Darbe, animasyon başladıktan 0,46 saniye sonra gerçekleşir. Bu sürümle birlikte güncel PvP sunucusunu kullan.
+
+Rakip darbe aldığında zırhı kırmızı parlar ve RAKİP etiketi kaybettiği canı gösterir. Sen darbe aldığında SEN etiketi görünür, ekranın kenarları kızarır ve kamera kısa süre sarsılır. İki savaşçı aynı anda hasar alırsa iki işaret de görünür. Hasarsız çarpışmada ekran kızarmaz.
+
+Game bileşeninde Red Screen ile kızarma yoğunluğunu, Shake ile sarsıntıyı, Trail Strength ile kılıç izini ayarlayabilirsin. Zırh parlaması sabit kırmızı kullanır. Yeni modeller Assets/Foundry klasöründe, sınıf ve ekipman prefabları Assets/Kit klasöründedir.
 
 ## Can barları ve geri sayım
 

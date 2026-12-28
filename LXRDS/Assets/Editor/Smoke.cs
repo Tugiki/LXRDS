@@ -10,11 +10,39 @@ public static class Smoke
 {
     const string Key="Lxrds.Smoke";
     static Smoke() { EditorApplication.update+=Step; }
+    public static void Rebuild(){ Steelwork.Upgrade(); Run(); }
     public static void Run()
     {
         EditorSceneManager.OpenScene("Assets/LXRDS.unity");
         SessionState.SetInt(Key,1);
         EditorApplication.EnterPlaymode();
+    }
+    static void Capture(Game game,string name)
+    {
+        var cam=game.view;
+        var canvas=game.ui.GetComponent<Canvas>();
+        var rt=RenderTexture.GetTemporary(720,1440,24);
+        cam.targetTexture=rt;
+        cam.aspect=.5f;
+        canvas.renderMode=RenderMode.ScreenSpaceCamera;
+        canvas.worldCamera=cam;
+        canvas.planeDistance=.05f;
+        canvas.GetComponent<CanvasScaler>().enabled=false;
+        canvas.scaleFactor=1;
+        if(game.ui.Find("Fight/Damage flash")) ((RectTransform)game.ui.Find("Fight/Damage flash")).sizeDelta=new Vector2(720,1440);
+        Canvas.ForceUpdateCanvases();
+        cam.Render();
+        RenderTexture.active=rt;
+        var tex=new Texture2D(720,1440,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,720,1440),0,0);
+        tex.Apply();
+        string destination=Environment.GetEnvironmentVariable("LXRDS_PREVIEW");
+        if(!string.IsNullOrEmpty(destination)) File.WriteAllBytes(Path.Combine(destination,name+".png"),tex.EncodeToPNG());
+        UnityEngine.Object.Destroy(tex);
+        RenderTexture.active=null;
+        cam.targetTexture=null;
+        RenderTexture.ReleaseTemporary(rt);
+        canvas.renderMode=RenderMode.ScreenSpaceOverlay;
     }
     static void Step()
     {
@@ -29,6 +57,39 @@ public static class Smoke
                 var button=game.ui.Find(clicks[step-1]).GetComponent<Button>();
                 if(!button.isActiveAndEnabled) throw new Exception(clicks[step-1]);
                 button.onClick.Invoke();
+                if(step==1) Capture(game,"lobby3d");
+                if(step==2) Capture(game,"classes3d");
+                if(step==4) Capture(game,"gear3d");
+                if(step==10)
+                {
+                    const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+                    var duel=(Duel)typeof(Game).GetField("duel",flags).GetValue(game);
+                    var tick=typeof(Game).GetMethod("TickHud",flags);
+                    var animate=typeof(Game).GetMethod("Animate",flags);
+                    float now=Time.unscaledTime;
+                    animate.Invoke(game,new object[]{now});
+                    tick.Invoke(game,new object[]{now,1.45f});
+                    Capture(game,"fight3d");
+                    string movie=Environment.GetEnvironmentVariable("LXRDS_RECORD");
+                    if(!string.IsNullOrEmpty(movie)){DuelPreview.Record(game,duel,movie);EditorApplication.Exit(0);return;}
+                    foreach(var moves in new[]{new[]{Move.Left,Move.None},new[]{Move.None,Move.Right},new[]{Move.Right,Move.Left},new[]{Move.Left,Move.Left}})
+                    {
+                        duel.Resolve(moves[0],moves[1]);
+                        typeof(Game).GetMethod("Resolve",flags).Invoke(game,null);
+                        animate.Invoke(game,new object[]{now+.58f});
+                        tick.Invoke(game,new object[]{now+.58f,2.1f});
+                        var hit=game.ui.Find("Fight/Damage flash").GetComponent<Image>();
+                        bool me=moves[1]!=Move.None && !duel.clash;
+                        bool foe=moves[0]!=Move.None && !duel.clash;
+                        if((hit.color.a>0)!=me || game.ui.Find("Fight/Player hit").GetComponent<Text>().enabled!=me ||
+                           game.ui.Find("Fight/Enemy hit").GetComponent<Text>().enabled!=foe) throw new Exception("Wrong damage target");
+                        Capture(game,duel.clash?"clash3d":me?foe?"both3d":"self3d":"enemy3d");
+                        animate.Invoke(game,new object[]{now+1.15f});
+                        if(hit.color.a!=0) throw new Exception("Red vignette did not clear");
+                    }
+                    Debug.Log("PASS damage attribution and recovery");
+                    EditorApplication.Exit(0);
+                }
                 Debug.Log("PASS "+clicks[step-1]);
             }
             else

@@ -36,15 +36,11 @@ public partial class Game
         foreach(Renderer part in arms.GetComponentsInChildren<Renderer>())
             part.enabled=part.transform.IsChildOf(arms.leftArm)||part.transform.IsChildOf(arms.rightArm);
         arms.transform.SetParent(view.transform,false);
-        arms.transform.localPosition=new Vector3(0,-1.015f,.87f);
+        arms.transform.localPosition=new Vector3(0,-1.354f,.488f);
         arms.transform.localRotation=Quaternion.Euler(0,180,0);
-        arms.transform.localScale=new Vector3(.59f,.72f,.69f);
-        arms.rightArm.localRotation=Quaternion.Euler(-9,-25,0);
-        arms.leftArm.localRotation=Quaternion.Euler(-9,25,0);
-        arms.mounts[0].rotation=Quaternion.Euler(65,0,12);
-        arms.mounts[1].rotation=Quaternion.identity;
         reveal=0;
         RememberPose();
+        Animate(Time.unscaledTime);
         InitHud();
         RefreshFight();
     }
@@ -82,10 +78,11 @@ public partial class Game
     void Update()
     {
         float now=Time.unscaledTime;
+        LightBraziers(now);
         if(screen=="Intro") Get<Text>("Intro/Continue/Caption").color=new Color(1,.94f,.8f,.63f+.37f*Mathf.Sin(now*3));
         if(screen!="Fight")
         {
-            if(model) model.body.localPosition=Vector3.up*(1+.012f*Mathf.Sin(now*2));
+            if(model){model.body.localPosition=Vector3.up*(1+.012f*Mathf.Sin(now*2));Ready(model,now);}
             return;
         }
         float left=deadline-now;

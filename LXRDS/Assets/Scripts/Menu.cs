@@ -28,6 +28,8 @@ public partial class Game
         selected=Mathf.Clamp(PlayerPrefs.GetInt("hero"),0,heroes.Length-1);
         LoadGear();
         PrepareSounds();
+        StyleCourt();
+        Ignite();
         Bind("Intro/Continue",()=>Show("Lobby"));
         Bind("Lobby/Back",()=>Show("Intro"));
         Bind("Lobby/Settings",()=>Show("Settings"));
@@ -88,16 +90,16 @@ public partial class Game
     void SoundLabel()=>Say("Settings/Sound/Caption",audioSource.mute?"Ses kapalı":"Ses açık");
     void Show(string id)
     {
-        if(screen=="Fight") HideBurst();
+        if(screen=="Fight"){HideBurst();ClearTrails();view.transform.localRotation=Quaternion.identity;}
         screen=id;
         foreach(Transform t in ui) t.gameObject.SetActive(t.name==id);
-        if(model) Destroy(model.gameObject);
-        if(arms) Destroy(arms.gameObject);
+        if(model){model.gameObject.SetActive(false);Destroy(model.gameObject);}
+        if(arms){arms.gameObject.SetActive(false);Destroy(arms.gameObject);}
         view.fieldOfView=49;
         bool full=id=="Gear" || id=="Fight";
         float ratio=Mathf.Max(1, .5625f/view.aspect);
-        float distance=(id=="Gear"?3.9f:id=="Fight"?4.25f:id=="Intro"?1.49f:2.06f)*ratio;
-        view.transform.position=new Vector3(0,full?1.07f:1.57f,-distance);
+        float distance=(id=="Gear"?3.9f:id=="Fight"?4.24f:id=="Intro"?1.49f:2.06f)*ratio;
+        view.transform.position=new Vector3(0,full?.882f:1.57f,-distance);
         if(id=="Intro"||id=="Lobby"||id=="Gear")
         {
             model=Spawn(id=="Intro"?2:selected,id=="Intro"?null:loadout);
@@ -121,6 +123,7 @@ public partial class Game
             Gear piece=gear!=null?items[gear[i]]:items.First(g=>g.stats.slot==i && (g.stats.owner<0||g.stats.owner==index));
             Instantiate(piece,actor.mounts[i],false);
         }
+        Ready(actor,0);
         return actor;
     }
     void MakeCards()
