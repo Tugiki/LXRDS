@@ -15,19 +15,24 @@ public static partial class Steelwork
         b.Loft(cloth,0,0,0,.06f,0,30,-.74f,.38f,.052f,.305f,-.25f,.315f,.07f,.209f,.26f,.278f,.073f,.149f,.42f,.226f,.064f,.081f);
         for(int i=0;i<10;i++)
             b.Ring(i%2==0?cloth:Cloth,(i-4.5f)*.067f,-.364f,.274f,.045f,.73f,.034f,.08f,(i-4.5f)*1.3f);
-        b.Ring(cloth,0,.408f,-.016f,.189f,.103f,.164f,.16f,-6);
-        b.Ring(cloth,0,.442f,0,.17f,.049f,.159f,.12f,8);
+        b.Ring(cloth,0,.392f,-.016f,.178f,.078f,.157f,.12f,-6);
+        b.Ring(cloth,0,.422f,0,.155f,.047f,.138f,.12f,8);
         b.Ring(Shadow,0,.61f,0,.135f,.29f,.143f,.02f);
         b.Bake(body,h.name+" mantle");
         var crest=new Shape();
-        if(type==0)
+        // Brush of horsehair swept from brow to nape, with a curved bronze comb.
+        for(int j=0;j<29;j++)
         {
-            for(int j=0;j<10;j++)
-                crest.Ring(j%2==0?cloth:0x6B0D21,0,.225f+.027f*Sin(j*.36f),-.092f+j*.03f,.021f,.103f,.024f,.06f);
+            float a=Lerp(-.81f,1.53f,j/28f);
+            float z=.19f*Sin(a), y=.184f*Cos(a);
+            float top=.346f+.017f*Cos(a*2);
+            int red=j%4==0?0x721021:j%3==0?0xC5232D:0xA00D1C;
+            crest.Loft(red,0,0,0,.08f,0,10,
+                y,.019f,.014f,z, .254f*Cos(a),.034f,.021f,.254f*Sin(a),
+                top*Cos(a),.049f,.022f,top*Sin(a)+.041f);
+            crest.Ring(Bronze,0,y,z,.028f,.055f,.025f,.75f,0,10);
+            crest.Ring(Gold,0,y+.013f,z,.03f,.019f,.027f,.78f,0,10);
         }
-        if(type==1) crest.Loft(cloth,0,0,0,.12f,0,20,.044f,.184f,.191f,0,.16f,.144f,.151f,.011f,.234f,.034f,.04f,.076f);
-        if(type>=2) for(int side=-1;side<=1;side+=2)
-            for(int k=0;k<3;k++) crest.Ring(type==2?Gold:Rim,side*(.172f+.019f*k),.076f+.028f*k,0,.021f,.12f+.041f*k,.034f,.79f,-side*24);
 
         var skirt=new Shape();
         skirt.Loft(cloth,0,0,0,.1f,0,24,.54f,.255f,.177f,0,.85f,.212f,.16f,0,.99f,.17f,.13f,0);
@@ -40,24 +45,26 @@ public static partial class Steelwork
             var arm=Group(body,i==0?"Sword arm":"Guard arm",s*.259f,.318f);
             if(i==0) h.rightArm=arm; else h.leftArm=arm;
             var upper=new Shape();
-            upper.Ring(Cloth,0,-.136f,0,.072f,.319f,.08f,.13f);
-            for(int j=0;j<6;j++)upper.Ring(j%2==0?Iron:Steel,0,-.12f-.025f*j,0,.084f-.002f*j,.03f,.09f-.002f*j);
-            upper.Bake(arm,"Upper arm");
+            upper.Ring(cloth,0,-.087f,0,.082f,.259f,.088f,.09f);
+            upper.Ring(Cloth,0,-.225f,0,.065f,.155f,.068f,.09f);
+            upper.Ring(Leather,0,-.181f,0,.084f,.045f,.091f,.18f);
+            upper.Ring(Gold,0,-.17f,0,.085f,.009f,.092f);
+            upper.Bake(arm,type==0?"Upper arm":h.name+" sleeve");
             var elbow=Group(arm,"Elbow",0,-.292f);
             var fore=new Shape();
-            fore.Ring(Iron,0,0,0,.087f,.123f,.09f);
-            fore.Loft(Steel,0,0,0,.77f,0,16,-.274f,.054f,.061f,0,-.19f,.062f,.067f,0,-.082f,.081f,.088f,0,-.046f,.073f,.079f,0);
-            for(int j=0;j<4;j++)fore.Ring(j==0||j==3?Gold:Iron,0,-.081f-.061f*j,0,.084f-.008f*j,.016f,.09f-.008f*j);
+            fore.Ring(Cloth,0,0,0,.071f,.126f,.074f,.09f);
+            fore.Loft(Leather,0,0,0,.16f,0,16,-.274f,.051f,.059f,0,-.19f,.059f,.067f,0,-.052f,.077f,.078f,0);
+            for(int j=0;j<3;j++)fore.Ring(j==2?Bronze:0x633A22,0,-.075f-.08f*j,0,.08f-.009f*j,.024f,.083f-.009f*j,.31f);
             fore.Bake(elbow,"Vambrace");
             var palm=Group(arm,"Palm");
             var hand=new Shape();
             hand.Ring(Leather,0,0,0,.064f,.133f,.068f,.16f);
             for(int j=0;j<4;j++)
             {
-                hand.Ring(Steel,0,.047f-j*.031f,-.018f,.069f,.029f,.065f,.68f,0,12);
+                hand.Ring(0x533222,0,.047f-j*.031f,-.018f,.069f,.029f,.065f,.13f,0,12);
                 hand.Stud(Rim,-.02f,.048f-j*.031f,-.079f,.012f);
             }
-            hand.Ring(Iron,s*.047f,.025f,-.038f,.032f,.098f,.034f,.59f,s*29);
+            hand.Ring(Leather,s*.047f,.025f,-.038f,.032f,.098f,.034f,.59f,s*29);
             hand.Bake(palm,"Gauntlet "+i);
             h.mounts[i]=Group(palm,"Grip");
         }
@@ -115,58 +122,53 @@ public static partial class Steelwork
                     b.Bar(Gold,0,.079f,-.227f,.238f,.032f,.024f);
                 }break;
             case 2:
-                b.Loft(m,0,0,0,.82f,0,32,.012f,.161f,.177f,0,.071f,.16f,.17f,0,.144f,.121f,.131f,.008f,.18f,.051f,.061f,.01f,.186f,.006f,.006f,.01f);
-                b.Ring(Gold,0,.021f,0,.167f,.021f,.181f);
-                b.Loft(m,0,0,0,.74f,0,16,-.171f,.089f,.116f,-.02f,-.125f,.14f,.159f,-.016f,-.042f,.157f,.177f,-.016f,-.029f,.16f,.173f,-.012f);
-                b.Ring(trim,0,-.034f,-.015f,.16f,.013f,.181f);
-                b.Ring(Gold,0,.018f,-.175f,.012f,.201f,.017f);
-                b.Bar(Gold,0,.061f,-.171f,.039f,.039f,.015f,45);
-                b.Stud(Ruby,0,.061f,-.182f,.013f);
-                b.Ring(Gold,0,.144f,0,.016f,.115f,.097f);
+                // Corinthian silhouette, open eyes and long tapered cheek pieces.
+                int brass=g.stats.wins>0?0xD39944:0xAD6B31;
+                b.Loft(brass,0,0,0,.8f,0,32,.005f,.165f,.18f,0,.072f,.165f,.181f,0,
+                    .134f,.14f,.152f,.005f,.177f,.087f,.104f,.009f,.195f,.024f,.031f,.01f);
+                b.Ring(Gold,0,.05f,0,.169f,.013f,.184f);
+                b.Loft(brass,0,0,-.186f,.78f,0,10,-.101f,.022f,.018f,-.016f,
+                    -.084f,.018f,.023f,-.01f,.004f,.014f,.017f,0,.064f,.035f,.012f,.006f);
                 for(int s=-1;s<=1;s+=2)
                 {
-                    b.Ring(m,s*.144f,-.021f,.02f,.035f,.235f,.103f);
-                    b.Stud(Gold,s*.148f,-.011f,-.082f,.018f);
-                    b.Bar(0xFFAC35,s*.061f,-.009f,-.146f,.06f,.007f,.006f,s*7,1);
-                    for(int k=0;k<4;k++){
-                        float x=.026f+k*.022f;
-                        b.Bar(Shadow,s*x,-.086f,-.182f+.20f*x,.008f,.053f-.005f*k,.015f,s*5);
-                        b.Stud(Gold,s*x,-.127f,-.174f+.44f*x,.006f);
-                    }
-                }break;
-            case 3:
-                b.Loft(m,0,0,0,.72f,0,24,-.063f,.174f,.137f,0,.112f,.177f,.139f,0,.241f,.233f,.189f,-.013f,.32f,.247f,.164f,0,.402f,.143f,.121f,0);
-                for(int k=0;k<4;k++) b.Ring(k==0?Leather:m,0,-.021f+.049f*k,0,.198f,.056f,.158f+.003f*k);
-                b.Bar(Gold,0,-.017f,-.167f,.097f,.071f,.015f);
-                b.Bar(Leather,0,-.017f,-.18f,.064f,.044f,.019f);
-                for(int s=-1;s<=1;s+=2){
-                    for(int j=0;j<3;j++) b.Ring(j==0?Gold:trim,.082f*s,.222f+j*.026f,-.188f+j*.006f,.009f,.177f-.032f*j,.012f,.73f,-s*64,8);
-                    for(int j=0;j<5;j++)b.Stud(Gold,s*(.04f+.03f*j),.311f,-.17f+.012f*j,.008f);
+                    b.Ring(brass,s*.133f,-.034f,.026f,.041f,.238f,.123f);
+                    b.Loft(brass,s*.102f,0,0,.8f,-s*16,12,
+                        -.176f,.011f,.021f,-.183f,-.139f,.036f,.045f,-.153f,
+                        -.069f,.059f,.054f,-.122f,-.038f,.064f,.048f,-.119f,
+                        -.024f,.048f,.038f,-.105f);
+                    b.Bar(Gold,s*.067f,.016f,-.174f,.123f,.018f,.019f,s*13);
+                    b.Bar(0xFFB44A,s*.06f,-.014f,-.145f,.048f,.006f,.009f,s*7,1);
+                    b.Stud(Gold,s*.135f,.017f,-.105f,.014f);
+                    b.Ring(brass,s*.137f,-.039f,-.083f,.029f,.127f,.049f,.75f,-s*8,16);
+                    b.Stud(Gold,s*.125f,-.041f,-.144f,.009f);
                 }
-                b.Bar(Gold,0,.236f,-.208f,.08f,.08f,.022f,45);
-                b.Bar(Ruby,0,.236f,-.224f,.046f,.046f,.017f,45);
+                break;
+            case 3:
+                int linen=g.stats.wins>0?0xAD8D58:0x393036;
+                b.Loft(linen,0,0,0,.09f,0,24,-.08f,.195f,.155f,0,.09f,.181f,.139f,0,
+                    .255f,.219f,.166f,-.009f,.32f,.232f,.154f,0,.39f,.14f,.114f,0);
+                b.Ring(Leather,0,-.005f,0,.208f,.092f,.164f,.14f);
+                b.Bar(Gold,0,-.007f,-.17f,.096f,.067f,.015f);
+                b.Bar(Leather,0,-.007f,-.18f,.061f,.04f,.019f);
+                b.Bar(Leather,0,.205f,-.164f,.066f,.423f,.032f,-40,.14f);
+                b.Bar(0x885132,0,.205f,-.182f,.041f,.416f,.007f,-40,.17f);
+                b.Stud(Gold,.098f,.32f,-.188f,.028f);
                 break;
             case 4:
-                for(int s=-1;s<=1;s+=2)
-                    for(int j=0;j<4;j++)
-                    {
-                        float x=s*(.266f+j*.012f),y=.396f-.039f*j;
-                        b.Ring(m,x,y,0,.123f,.069f,.148f,.73f,-s*17);
-                        b.Ring(j==0?Gold:trim,x,y-.026f,0,.123f,.012f,.15f,.78f,-s*17);
-                        b.Stud(Gold,x,y,-.15f,.012f);
-                    }break;
+                for(int s=-1;s<=1;s+=2){
+                    b.Ring(Leather,s*.24f,.328f,0,.09f,.11f,.109f,.17f,-s*12);
+                    b.Stud(trim,s*.234f,.343f,-.108f,.02f);
+                }break;
             case 5:case 6:
                 for(int s=-1;s<=1;s+=2){
                     if(g.stats.slot==5){
-                        b.Ring(Cloth,s*.127f,.621f,0,.109f,.547f,.106f,.14f,s*7);
-                        for(int j=0;j<4;j++)b.Ring(m,s*.139f,.492f+j*.061f,-.006f,.113f,.071f,.126f,.66f,s*6);
-                        b.Ring(m,s*.151f,.428f,-.066f,.111f,.155f,.1f);
-                        b.Stud(Gold,s*.151f,.432f,-.161f,.026f);
+                        b.Ring(Cloth,s*.127f,.621f,0,.106f,.547f,.103f,.1f,s*7);
+                        b.Ring(Leather,s*.151f,.427f,0,.096f,.059f,.103f,.14f,s*5);
                     }else{
-                        b.Ring(m,s*.167f,.233f,0,.084f,.359f,.099f,.7f,s*5);
-                        b.Ring(trim,s*.16f,.36f,0,.094f,.029f,.108f);
-                        b.Ring(Iron,s*.18f,.06f,-.058f,.097f,.124f,.17f);
-                        for(int j=0;j<4;j++)b.Ring(m,s*.18f,.087f+j*.01f,-.164f+j*.046f,.098f,.069f,.066f);
+                        b.Ring(Leather,s*.167f,.233f,0,.083f,.359f,.095f,.15f,s*5);
+                        b.Ring(0x754129,s*.16f,.36f,0,.093f,.048f,.106f,.12f);
+                        b.Ring(Leather,s*.18f,.064f,-.058f,.097f,.131f,.17f,.12f);
+                        b.Ring(Cloth,s*.18f,.023f,-.058f,.099f,.04f,.174f,.08f);
                     }
                 }break;
         }
