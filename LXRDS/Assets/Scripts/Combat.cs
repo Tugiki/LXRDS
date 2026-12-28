@@ -74,6 +74,9 @@ public class Fighter
 [Serializable]
 public class Duel
 {
+    public const int ClashMs = 500;
+    public const float ClashSeconds = ClashMs * .001f;
+    public static bool CanChoose(double remainingMs) => remainingMs > 0 && remainingMs <= ClashMs;
     public const int AnimationMs = 1100;
     public Fighter[] fighters;
     public int round = 1, duration = 2000;

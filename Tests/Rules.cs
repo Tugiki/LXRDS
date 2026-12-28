@@ -9,6 +9,8 @@ static void Check(bool pass,string title)
     if(!pass) throw new Exception(title);
     Console.WriteLine("PASS " + title);
 }
+Check(!Duel.CanChoose(501) && Duel.CanChoose(500) && Duel.CanChoose(1) &&
+      !Duel.CanChoose(0) && !Duel.CanChoose(-1),"500 ms clash boundaries");
 var d=Test(Parry);
 d.Resolve(Left,Right);
 Check(d.fighters[0].health==9 && d.fighters[1].health==9,"normal damage");

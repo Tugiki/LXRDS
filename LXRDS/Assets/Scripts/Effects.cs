@@ -122,7 +122,14 @@ public partial class Game
         Pose(enemyRig,Rival,elapsed,flash,recoil,false);
         SweepTrails(elapsed);
         ShowImpact(after,now);
-        UpdateBurst(Mathf.Max(0,after));
+        float age=AnimationSeconds+now-reveal-Contact;
+        if(duel.clash && age>=0)
+        {
+            float kick=1-Ease(0,.19f,age);
+            view.transform.localRotation*=Quaternion.Euler(-1.6f*kick,0,1.15f*kick*Mathf.Cos(age*52));
+            sparks.color=Color.Lerp(new Color(1,.48f,.065f),new Color(1,1,.83f),1-Ease(0,.14f,age));
+        }
+        UpdateBurst(Mathf.Max(0,age));
     }
     void CreateParticles()
     {
@@ -150,18 +157,23 @@ public partial class Game
         HideBurst();
 
         int count=Mathf.Clamp(bloodDrops,0,24);
-        activeCount=clash?18:count*(localHit && Rival.damageTaken>0?2:1);
+        activeCount=clash?42:count*(localHit && Rival.damageTaken>0?2:1);
         for(int i=0;i<activeCount;i++)
         {
             bool near=!clash && localHit && i<count;
             var bit=particles[i];
             bit.gameObject.SetActive(true);
             bit.GetComponent<Renderer>().sharedMaterial=clash?sparks:blood;
-            bit.position=clash?view.transform.position+Vector3.forward*2:
+            bit.position=clash?view.transform.position+new Vector3(0,.146f,1.79f):
                 near?view.transform.position+new Vector3(-.123f,-.096f,.88f):
                 new Vector3(Me.last==Move.Left?-.144f:.144f,Me.last==Move.Up?1.55f:1.25f,-1.08f);
             velocities[i]=new Vector3(Random.Range(-1.6f,1.6f),Random.Range(-.55f,1.75f),
                 Random.Range(-.85f,.2f))*(near?.46f:clash?1.6f:1);
+            if(clash)
+            {
+                float angle=Random.Range(0,Mathf.PI*2);
+                velocities[i]=new Vector3(Mathf.Cos(angle),Mathf.Sin(angle)*.69f+.25f,Random.Range(-.36f,.36f))*Random.Range(1.3f,4.9f);
+            }
             origins[i]=bit.position+Random.insideUnitSphere*(near?.029f:.074f);
             radius[i]=(near?.012f:clash?.012f:.027f)*Random.Range(.51f,1.3f);
         }

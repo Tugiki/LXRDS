@@ -179,26 +179,35 @@ public partial class Game
         myBar.Tick(now);
         rivalBar.Tick(now);
         bool resolving=now<reveal || left<=0;
-        int beat=resolving?0:Mathf.Clamp(Mathf.CeilToInt(left),1,2);
+        float countdownLeft=left-Duel.ClashSeconds;
+        int beat=resolving?-2:countdownLeft<=0?0:Mathf.Clamp(Mathf.CeilToInt(countdownLeft),1,2);
         // Network updates may move the deadline by a few milliseconds.
         if(lastBeat==1 && beat==2) beat=1;
-        bool clash=resolving && now<reveal && duel.clash;
+        bool clash=beat==0;
         if(beat!=lastBeat)
         {
             lastBeat=beat;
             beatStart=now;
             fraction=1;
-            clockFace.text=beat==0?hud.goLabel:beat==1?"1":"2";
-            audioSource.PlayOneShot(beat==2?hud.tick:beat==1?hud.finalTick:hud.release,hud.tickVolume);
+            clockFace.text=resolving?(duel.clash?"×":"–"):clash?"!":beat.ToString();
+            RefreshFight();
+            if(clash) roundText.text=hud.clashLabel;
+            if(!resolving) audioSource.PlayOneShot(beat==2?hud.tick:beat==1?hud.finalTick:hud.release,hud.tickVolume);
         }
-        if(clash) clockFace.text=hud.clashLabel;
+        if(clash)
+        {
+            roundText.text=hud.clashLabel;
+            roundText.color=hud.go;
+        }
+        else roundText.color=new Color32(255,223,165,255);
         float age=now-beatStart;
         float pulse=1-Ease(0,.32f,age);
         float scale=1+hud.punch*(pulse-.22f*Mathf.Sin(Mathf.PI*Ease(.1f,.36f,age)));
         clockFace.transform.localScale=Vector3.one*scale;
-        Color tint=clash?hud.countdown:beat==0?hud.go:beat==1?hud.urgent:hud.countdown;
+        Color tint=clash?hud.go:resolving?hud.countdown:beat==1?hud.urgent:hud.countdown;
         clockFace.color=Color.Lerp(tint,Color.white,.32f+pulse*.68f);
-        if(!resolving) fraction=Mathf.Min(fraction,Mathf.Clamp01(left*1000/duel.duration));
+        fraction=resolving?0:Mathf.Min(fraction,Mathf.Clamp01(clash?left/Duel.ClashSeconds:countdownLeft*1000/duel.duration));
+        roundText.transform.localScale=Vector3.one*(clash?1.32f+pulse*.18f:1);
         dial.Draw(fraction,pulse,tint);
     }
 }

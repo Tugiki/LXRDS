@@ -57,7 +57,15 @@ public partial class Game
             Bind("Gear/Slot"+i,()=>{slot=index; offset=0; Show("Items");});
         }
         foreach(Move move in new[]{Move.Left,Move.Right,Move.Up,Move.Skill})
-            Bind("Fight/"+move,()=>Choose(move));
+            {
+            var trigger=Get<Button>("Fight/"+move).gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+            var down=new UnityEngine.EventSystems.EventTrigger.Entry { eventID=UnityEngine.EventSystems.EventTriggerType.PointerDown };
+            down.callback.AddListener(e=>{
+                if(((UnityEngine.EventSystems.PointerEventData)e).button==UnityEngine.EventSystems.PointerEventData.InputButton.Left)
+                    Choose(move);
+            });
+            trigger.triggers.Add(down);
+        }
         Bind("Fight/Leave",()=>{Leave(); End("Hükmen yenilgi");});
         Bind("Result/Home",()=>Show("Lobby"));
         MakeCards();

@@ -70,12 +70,36 @@ public static class Smoke
                     animate.Invoke(game,new object[]{now});
                     tick.Invoke(game,new object[]{now,1.45f});
                     Capture(game,"fight3d");
+                    var choice=typeof(Game).GetField("choice",flags);
+                    var end=typeof(Game).GetField("deadline",flags);
+                    var target=game.ui.Find("Fight/Left").gameObject;
+                    var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+                    void Press() => UnityEngine.EventSystems.ExecuteEvents.Execute(target,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler);
+                    end.SetValue(game,now+.6f);
+                    Press();
+                    if((Move)choice.GetValue(game)!=Move.None) throw new Exception("Early move");
+                    end.SetValue(game,now+.33f);
+                    tick.Invoke(game,new object[]{now,.33f});
+                    Capture(game,"window3d");
+                    Press();
+                    if((Move)choice.GetValue(game)!=Move.Left) throw new Exception("Missed press");
+                    typeof(Game).GetMethod("Choose",flags).Invoke(game,new object[]{Move.Right});
+                    if((Move)choice.GetValue(game)!=Move.Left) throw new Exception("Choice overwritten");
+                    choice.SetValue(game,Move.None);
+                    end.SetValue(game,now);
+                    Press();
+                    if((Move)choice.GetValue(game)!=Move.None) throw new Exception("Late move");
+                    Debug.Log("PASS clash press timing and lock");
                     string movie=Environment.GetEnvironmentVariable("LXRDS_RECORD");
                     if(!string.IsNullOrEmpty(movie)){DuelPreview.Record(game,duel,movie);EditorApplication.Exit(0);return;}
                     foreach(var moves in new[]{new[]{Move.Left,Move.None},new[]{Move.None,Move.Right},new[]{Move.Right,Move.Left},new[]{Move.Left,Move.Left}})
                     {
                         duel.Resolve(moves[0],moves[1]);
                         typeof(Game).GetMethod("Resolve",flags).Invoke(game,null);
+                        if(moves[1]==Move.Right){
+                            animate.Invoke(game,new object[]{now+.3f});
+                            Capture(game,"coil3d");
+                        }
                         animate.Invoke(game,new object[]{now+.58f});
                         tick.Invoke(game,new object[]{now+.58f,2.1f});
                         var hit=game.ui.Find("Fight/Damage flash").GetComponent<Image>();

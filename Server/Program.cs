@@ -26,7 +26,7 @@ void Tick(long now)
         {
             match.game.Resolve(pair[0].choice, pair[1].choice);
             pair[0].choice = pair[1].choice = Move.None;
-            match.end = now + Duel.AnimationMs + match.game.duration;
+            match.end = now + Duel.AnimationMs + match.game.duration + Duel.ClashMs;
         }
         if (!match.game.Finished) continue;
         for (int i = 0; i < 2; i++)
@@ -75,14 +75,14 @@ app.MapPost("/play", async (HttpContext context) =>
                 var other = candidates[Random.Shared.Next(candidates.Length)];
                 p.queue = other.queue = null;
                 p.match = other.match = new Match {
-                    players = new[] { other, p }, end = now + 2450,
+                    players = new[] { other, p }, end = now + 2450 + Duel.ClashMs,
                     game = new Duel { fighters = new[] { other.fighter, p.fighter } }
                 };
             }
         }
         var m = p.match;
         if (m != null && !m.game.Finished && r.round == m.game.round &&
-            now >= m.end - m.game.duration && p.fighter.Allows(r.move) && r.move != Move.None)
+            r.command == "poll" && p.choice == Move.None && Duel.CanChoose(m.end - now) && p.fighter.Allows(r.move) && r.move != Move.None)
             p.choice = r.move;
         var response = new Snapshot { token = token, wins = scores.GetValueOrDefault(token),
             duel = m?.game, remaining = m == null ? 0 : (int)(m.end - now),

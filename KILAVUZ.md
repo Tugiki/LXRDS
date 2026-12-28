@@ -16,7 +16,9 @@ Bu geliştirme paketi yerel test içindir. HTTP şifrelenmez. Sunucuyu internete
 
 ## Oynanış
 
-Son seçilen geçerli hamle tur kapanınca uygulanır. Aynı yön çarpışır ve seçim süresi 2 saniyeden yarımşar saniye azalarak 0,5 saniyeye iner. Diğer sonuçlar süreyi sıfırlar. Tur animasyonu ayrıca 1,1 saniyedir. Yukarı hamle 2 kat vurur. Ardından 1 tur kilitlenir. İki başarılı yukarı denemesinden sonra kilit 3 tura çıkar. Aradaki yan hamleler sayacı bozmaz. İki tarafın da canı biterse beraberlik olur. 6 boş tur, maçtan çıkış veya 4 saniyeyi aşan bağlantı kaybı yenilgi sayılır.
+Geri sayımda hamle yapılamaz. CLASH yazısı çıkınca 0,5 saniye içinde bir yön veya yetenek düğmesine dokun. İlk geçerli dokunuş kilitlenir. Önceden basılı tutmak sayılmaz. Zamanı kaçırırsan turu boş geçersin. PvP'de hamle bu süre içinde sunucuya ulaşmalıdır. İki telefonda ve sunucuda aynı sürümü kullan.
+
+Aynı yön çarpışır ve yalnızca geri sayım 2 saniyeden yarımşar saniye azalarak 0,5 saniyeye iner. Diğer sonuçlar süreyi sıfırlar. Tur animasyonu ayrıca 1,1 saniyedir. Yukarı hamle 2 kat vurur. Ardından 1 tur kilitlenir. İki başarılı yukarı denemesinden sonra kilit 3 tura çıkar. Aradaki yan hamleler sayacı bozmaz. İki tarafın da canı biterse beraberlik olur. 6 boş tur, maçtan çıkış veya 4 saniyeyi aşan bağlantı kaybı yenilgi sayılır.
 
 | Sınıf | Zafer | Yetenek |
 |---|---:|---|
@@ -51,4 +53,4 @@ Game bileşeninde Red Screen ile kızarma yoğunluğunu, Shake ile sarsıntıyı
 
 Hierarchy içinde LXRDS nesnesini seç. Game bileşenindeki Hud grubundan oyuncu ve rakip renklerini, sayaç renklerini, metinleri, büyüme miktarını (Punch) ve ses düzeyini (Tick Volume) değiştirebilirsin. Tick, Final Tick ve Release alanlarına ayrı ses klipleri atanabilir. Ses düzeyini 0 yapmak yalnızca geri sayım seslerini kapatır.
 
-Barlar darbe anında güncellenir. Beyaz iz kaybedilen canı, işaretli sayı net can değişimini gösterir. Can %25 veya altına inince sayı nabız gibi atar. Zaman halkası her tur o turdaki gerçek seçim süresine göre boşalır.
+Barlar darbe anında güncellenir. Beyaz iz kaybedilen canı, işaretli sayı net can değişimini gösterir. Can %25 veya altına inince sayı nabız gibi atar. Halka önce geri sayımı, ardından yeşil renkte yarım saniyelik CLASH süresini gösterir.

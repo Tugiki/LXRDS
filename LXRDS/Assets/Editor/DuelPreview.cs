@@ -11,7 +11,7 @@ using System.IO;
 static class DuelPreview
 {
     const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
-    const int Rate=48000, Fps=60, Frames=543;
+    const int Rate=48000, Fps=60, Frames=633;
     static void Mix(float[] track, AudioClip clip,float start,float gain)
     {
         var data=new float[clip.samples*clip.channels];
@@ -31,15 +31,15 @@ static class DuelPreview
         var track=new float[Rate*Frames/Fps];
         Mix(track,game.hud.tick,0,.25f); Mix(track,game.hud.finalTick,1,.25f);
         Mix(track,game.hud.release,2,.22f);
-        Mix(track,game.swings[0],2.316f,.78f); Mix(track,game.clangs[0],2.46f,.85f);
-        Mix(track,game.hud.tick,3.10f,.25f); Mix(track,game.hud.finalTick,3.60f,.25f);
-        Mix(track,game.hud.release,4.6f,.22f);
-        Mix(track,game.swings[2],4.916f,.78f); Mix(track,game.attackSound,5.06f,.7f);
-        Mix(track,game.hurtSound,5.075f,.66f);
-        Mix(track,game.hud.tick,5.71f,.25f); Mix(track,game.hud.finalTick,6.7f,.25f);
-        Mix(track,game.hud.release,7.7f,.22f);
-        Mix(track,game.swings[1],8.016f,.78f); Mix(track,game.attackSound,8.16f,.7f);
-        Mix(track,game.hurtSound,8.175f,.66f);
+        Mix(track,game.swings[0],2.816f,.78f); Mix(track,game.clangs[0],2.96f,.85f);
+        Mix(track,game.hud.tick,3.60f,.25f); Mix(track,game.hud.finalTick,4.10f,.25f);
+        Mix(track,game.hud.release,5.1f,.22f);
+        Mix(track,game.swings[2],5.916f,.78f); Mix(track,game.attackSound,6.06f,.7f);
+        Mix(track,game.hurtSound,6.075f,.66f);
+        Mix(track,game.hud.tick,6.71f,.25f); Mix(track,game.hud.finalTick,7.7f,.25f);
+        Mix(track,game.hud.release,8.7f,.22f);
+        Mix(track,game.swings[1],9.516f,.78f); Mix(track,game.attackSound,9.66f,.7f);
+        Mix(track,game.hurtSound,9.675f,.66f);
         var cam=game.view;
         var canvas=game.ui.GetComponent<Canvas>();
         var rt=RenderTexture.GetTemporary(720,1440,24);
@@ -64,21 +64,21 @@ static class DuelPreview
             for(int i=0;i<Frames;i++)
             {
                 float t=(float)i/Fps;
-                if(i==120 || i==276 || i==462)
+                if(i==150 || i==336 || i==552)
                 {
-                    duel.Resolve(i==120?Move.Left:i==276?Move.Up:Move.None,i==120?Move.Left:i==276?Move.None:Move.Right);
+                    duel.Resolve(i==150?Move.Left:i==336?Move.Up:Move.None,i==150?Move.Left:i==336?Move.None:Move.Right);
                     type.GetMethod("Resolve",Private).Invoke(game,null);
                     reveal.SetValue(game,start+t+1.1f);
                 }
-                if(i==211)
+                if(i==316 || i==131)
                 {
-                    type.GetField("choice",Private).SetValue(game,Move.Up);
+                    type.GetField("choice",Private).SetValue(game,i==131?Move.Left:Move.Up);
                     type.GetMethod("RefreshFight",Private).Invoke(game,null);
                 }
                 stage.Invoke(game,new object[]{start+t});
                 animate.Invoke(game,new object[]{start+t});
 
-                if(i==304 || i==490)
+                if(i==364 || i==580)
                 {
                     foreach(string field in new[]{"myBar","rivalBar"})
                     {
@@ -86,7 +86,7 @@ static class DuelPreview
                         meter.GetType().GetField("changedAt",Private).SetValue(meter,start+t);
                     }
                 }
-                tick.Invoke(game,new object[]{start+t,(i<120?2f:i<276?4.6f:i<462?7.7f:10.8f)-t});
+                tick.Invoke(game,new object[]{start+t,(i<150?2.5f:i<336?5.6f:i<552?9.2f:12.8f)-t});
                 Canvas.ForceUpdateCanvases();
                 cam.Render();
                 RenderTexture.active=rt;
@@ -103,6 +103,6 @@ static class DuelPreview
         RenderTexture.ReleaseTemporary(rt);
         UnityEngine.Object.Destroy(tex);
         canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-        Debug.Log("PASS 543 video frames with audio");
+        Debug.Log("PASS 633 video frames with audio");
     }
 }

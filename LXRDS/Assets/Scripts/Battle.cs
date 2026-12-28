@@ -24,7 +24,7 @@ public partial class Game
         online=false;
         seat=0;
         Begin(new Duel { fighters=new[]{catalog.Create(selected,loadout,wins),catalog.Create(selected,loadout,wins)} });
-        deadline=Time.unscaledTime+2;
+        deadline=Time.unscaledTime+duel.duration*.001f+Duel.ClashSeconds;
     }
     void Begin(Duel state)
     {
@@ -46,8 +46,19 @@ public partial class Game
     }
     void Choose(Move move)
     {
-        if(Time.unscaledTime<reveal || Time.unscaledTime>deadline || !Me.Allows(move)) return;
-        choice=move; RefreshFight();
+        float now=Time.unscaledTime;
+        if(screen!="Fight" || now<reveal || duel.Finished || choice!=Move.None ||
+           !Duel.CanChoose((deadline-now)*1000) || !Me.Allows(move)) return;
+        choice=move;
+        PlayClip(buttonSound);
+        RefreshFight();
+        if(online) StartCoroutine(SubmitNow(duel.round,move));
+    }
+    IEnumerator SubmitNow(int round,Move move)
+    {
+        // Do not wait for an in-flight status request. Polling also retries this choice.
+        using(var req=Post(new Request{token=token,command="poll",round=round,move=move}))
+            yield return req.SendWebRequest();
     }
     void RefreshFight()
     {
@@ -60,7 +71,11 @@ public partial class Game
         foreach(Move m in new[]{Move.Left,Move.Right,Move.Up,Move.Skill})
         {
             var button=Get<Button>("Fight/"+m);
-            button.interactable=Me.Allows(m);
+            button.interactable=lastBeat==0 && choice==Move.None && Me.Allows(m);
+            var colors=button.colors;
+            colors.fadeDuration=.035f;
+            colors.disabledColor=choice==m?Color.white:new Color(.52f,.52f,.56f,.72f);
+            button.colors=colors;
             button.transform.localScale=Vector3.one*(choice==m?1.14f:1);
             button.image.color=choice==m?new Color(.21f,.71f,.68f):
                 m==Move.Skill?new Color(.97f,.74f,.37f):new Color(.09f,.15f,.23f);
@@ -99,7 +114,7 @@ public partial class Game
         {
             var bot=(Move)Random.Range(1,5);
             duel.Resolve(choice,Rival.Allows(bot)?bot:Move.Left);
-            Resolve(); deadline=reveal+duel.duration*.001f;
+            Resolve(); deadline=reveal+duel.duration*.001f+Duel.ClashSeconds;
         }
     }
     void End(string message)
@@ -130,6 +145,7 @@ public partial class Game
         {
             var request=new Request{token=token,command=first?"join":"poll",code=code,
                 hero=selected,gear=loadout,round=duel?.round??0,move=choice};
+            float sent=Time.unscaledTime;
             using(var req=Post(request))
             {
                 yield return req.SendWebRequest();
@@ -154,7 +170,10 @@ public partial class Game
                     {
                         duel=state.duel; Resolve();
                     }
-                    deadline=Time.unscaledTime+state.remaining*.001f;
+                    float estimated=(sent+Time.unscaledTime)*.5f+state.remaining*.001f;
+                    // Freeze the synchronized deadline near the window to avoid reopening input.
+                    if(request.round!=state.duel.round || deadline-Time.unscaledTime>.65f)
+                        deadline=estimated;
                     if(duel.Finished){online=false; yield break;}
                 }
             }
