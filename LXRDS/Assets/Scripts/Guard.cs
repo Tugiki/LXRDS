@@ -9,10 +9,28 @@ public partial class Game
         var rotation=root.rotation*Quaternion.FromToRotation(Vector3.up,direction.normalized);
         var position=root.TransformPoint(hand);
         bool heavy=actor.stats.ability==Ability.Parry || actor.stats.ability==Ability.Heal;
+        // Keep the shared hilt inside both reach limits without sliding either palm.
+        if(!local)
+        {
+            Vector3 second=rotation*Vector3.up*.142f;
+            for(int pass=0;pass<3;pass++)
+            {
+                Vector3 right=actor.rightArm.position;
+                position=right+Vector3.ClampMagnitude(position-right,.573f);
+                if(!heavy) break;
+                Vector3 left=actor.leftArm.position+second;
+                position=left+Vector3.ClampMagnitude(position-left,.573f);
+            }
+        }
         Arm(actor.rightArm,actor.mounts[0],position,rotation,-1);
         Vector3 off=heavy?position-rotation*Vector3.up*.142f:
             root.TransformPoint(local?new Vector3(.238f,1.088f,-.55f-shieldThrust):
             new Vector3(.23f,1.14f,-.32f-shieldThrust));
+        if(!heavy && !local)
+        {
+            Vector3 left=actor.leftArm.position;
+            off=left+Vector3.ClampMagnitude(off-left,.573f);
+        }
         Arm(actor.leftArm,actor.mounts[1],off,heavy?rotation:root.rotation,1);
     }
 
@@ -22,7 +40,7 @@ public partial class Game
         Transform hand=mount.parent;
         Vector3 reach=target-shoulder.position;
         Vector3 axis=reach.normalized;
-        Vector3 plane=Vector3.ProjectOnPlane(shoulder.parent.right*side*.81f-Vector3.up,axis).normalized;
+        Vector3 plane=Vector3.ProjectOnPlane(shoulder.parent.right*side*.88f-Vector3.up+shoulder.parent.forward*.32f,axis).normalized;
         const float length=.292f;
         Vector3 joint=shoulder.position+reach*.5f+plane*Mathf.Sqrt(Mathf.Max(.0005f,length*length-reach.sqrMagnitude*.25f));
         shoulder.rotation=Quaternion.FromToRotation(Vector3.down,joint-shoulder.position);
@@ -61,12 +79,12 @@ public partial class Game
         float breath=.008f*Mathf.Sin(2.9f*time);
         actor.transform.localPosition=rig.start+new Vector3(
             dodge*(local?.19f:.54f)+impact*.05f,-.054f*reach-.074f*dodge,
-            local?.048f*reach-recoil*.057f:-.72f*reach-.38f*bash+recoil*.22f+.075f*(swing-reach));
+            local?.108f*reach-recoil*.057f:-.72f*reach-.38f*bash+recoil*.22f+.075f*(swing-reach));
         actor.body.localPosition=Vector3.up*(1+breath-.058f*reach+.026f*up);
         // Coil at the hip, turn through contact, then follow through across the body.
-        float arc=Ease(.30f,.62f,time);
+        float arc=duel.clash?.5f*Ease(.28f,Contact,time):Ease(.29f,.63f,time);
         float coil=side*wind*(1-2*arc);
-        actor.body.localRotation=Quaternion.Euler(19*recoil-9*reach,local?twist*31:-coil*59,impact*12-9*dodge+(local?0:coil*8));
+        actor.body.localRotation=Quaternion.Euler(19*recoil-9*reach,local?twist*31:-coil*56,impact*12-9*dodge+(local?0:coil*8));
         actor.mounts[2].localRotation=Quaternion.Euler(16*recoil,local?-twist*18:coil*36,impact*12);
         Vector3 p=local?new Vector3(-.157f,1.083f+breath,-.49f):new Vector3(-.085f,1.138f+breath,-.33f);
         p+=new Vector3(.199f*twist+.052f*reach,.15f*swing+.23f*up+.125f*parry-.105f*recoil,
@@ -77,26 +95,35 @@ public partial class Game
         axis=Vector3.Slerp(axis,new Vector3(.94f,.29f,-.37f),parry);
         if(!local && Striking(f))
         {
-            float stop=duel.clash?1-Ease(Contact,.59f,time):1;
-            float follow=duel.clash?Ease(Contact,.59f,time):0;
-            float theta=(upper?0:side)*Mathf.Lerp(126,-113,arc)*Mathf.Deg2Rad;
-            float pitch=upper?Mathf.Lerp(132,-39,arc)*Mathf.Deg2Rad:0;
-            Vector3 aim=upper?new Vector3(-.09f,Mathf.Sin(pitch),-Mathf.Cos(pitch)):
-                new Vector3(Mathf.Sin(theta),.18f+.28f*(1-arc),-Mathf.Cos(theta));
-            Vector3 grip=upper?new Vector3(-.035f,Mathf.Lerp(1.67f,1.01f,arc),-.29f-.18f*Mathf.Sin(arc*Mathf.PI)):
-                new Vector3(.36f*Mathf.Sin(theta)-.027f,1.08f+.23f*Mathf.Sin(arc*Mathf.PI),
-                    -.14f-.32f*Mathf.Cos(theta));
-            p=Vector3.Lerp(p,grip,swing*stop);
-            axis=Vector3.Slerp(new Vector3(-.66f,.88f,-.12f),aim,swing*stop);
-            p+=new Vector3(.19f*side,.16f,.094f)*follow*reset;
-            axis=Vector3.Slerp(axis,new Vector3(side,.9f,-.3f),follow*reset);
+            float rebound=duel.clash?Ease(Contact,.61f,time)*reset:0;
+            // Drive the hands from the rotated chest, keeping the blade outside the torso.
+            Vector3 carry=upper?
+                new Vector3(-.036f,Mathf.Lerp(.62f,.055f,arc),-.31f-.065f*Mathf.Sin(arc*Mathf.PI)):
+                new Vector3(.086f*coil-.024f,.135f+.14f*Mathf.Sin(arc*Mathf.PI),-.35f);
+            Vector3 grip=actor.transform.InverseTransformPoint(actor.body.TransformPoint(carry));
+            grip.y+=.115f*rebound;
+            p=Vector3.Lerp(new Vector3(-.085f,1.138f+breath,-.33f),grip,swing);
+            p.y-=.085f*recoil;
+            Vector3 aim;
+            if(upper)
+            {
+                float pitch=Mathf.Lerp(119,-34,arc)*Mathf.Deg2Rad;
+                aim=new Vector3(-.09f,Mathf.Sin(pitch),-Mathf.Cos(pitch));
+            }
+            else
+            {
+                float yaw=side*Mathf.Lerp(111,-94,arc)*Mathf.Deg2Rad;
+                aim=new Vector3(Mathf.Sin(yaw),.2f+.28f*(1-arc),-Mathf.Cos(yaw));
+            }
+            axis=Vector3.Slerp(new Vector3(-.66f,.88f,-.12f),aim,swing);
+            axis=Vector3.Slerp(axis,new Vector3(side*.59f,.95f,-.37f),rebound);
         }
         if(duel.clash)
         {
-            float lockAmount=Ease(.35f,Contact,time)*(1-Ease(Contact+.015f,.565f,time));
-            float sign=upper?1:side;
-            if(!local) actor.transform.localPosition+=Vector3.forward*(view.transform.position.z+3.50f)*Ease(.23f,Contact,time)*(1-Ease(Contact+.015f,.84f,time));
-            p=Vector3.Lerp(p,new Vector3(-.32f*sign,local?1.11f:1.013f,local?-.54f:-.45f),lockAmount);
+            float lockAmount=Ease(.315f,Contact,time)*(1-Ease(Contact+.02f,.73f,time));
+            float sign=upper?1:-side;
+            if(!local) actor.transform.localPosition+=Vector3.forward*(view.transform.position.z+3.50f)*Ease(.19f,Contact,time)*(1-Ease(.56f,.97f,time));
+            p=Vector3.Lerp(p,new Vector3((local?-.3f:-.205f)*sign,local?1.11f:1.035f,local?-.54f:-.35f),lockAmount);
             Vector3 crossing=view.transform.position+new Vector3(0,.146f,1.79f);
             axis=Vector3.Slerp(axis,actor.transform.InverseTransformPoint(crossing)-p,lockAmount);
         }

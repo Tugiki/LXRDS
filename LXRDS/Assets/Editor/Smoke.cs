@@ -112,6 +112,39 @@ public static class Smoke
                         if(hit.color.a!=0) throw new Exception("Red vignette did not clear");
                     }
                     Debug.Log("PASS damage attribution and recovery");
+                    var rival=(Hero)typeof(Game).GetField("model",flags).GetValue(game);
+                    Vector3 start=game.view.transform.position;
+                    foreach(var move in new[]{Move.Left,Move.Right,Move.Up})
+                    foreach(bool clash in new[]{false,true})
+                    {
+                        duel.fighters[0].last=clash?move:Move.None;
+                        duel.fighters[1].last=move;
+                        duel.clash=clash;
+                        float longest=0, jump=0, angle=0;
+                        Vector3 prev=Vector3.zero;
+                        Quaternion rotation=Quaternion.identity;
+                        for(int i=0;i<=66;i++)
+                        {
+                            animate.Invoke(game,new object[]{now+i/60f});
+                            var hand=rival.mounts[0];
+                            if(i>0){
+                                jump=Mathf.Max(jump,Vector3.Distance(prev,hand.position-rival.transform.position));
+                                angle=Mathf.Max(angle,Quaternion.Angle(rotation,hand.rotation));
+                            }
+                            rotation=hand.rotation;
+                            prev=hand.position-rival.transform.position;
+                            longest=Mathf.Max(longest,(hand.position-rival.rightArm.position).magnitude,
+                                (rival.mounts[1].position-rival.leftArm.position).magnitude);
+                            if(i==28 && Mathf.Abs(game.view.transform.position.z-start.z-(clash?game.attackStep:0))>.001f)
+                                throw new Exception("Step timing");
+                            if((i==18 || i==28 || i==38) && !clash) Capture(game,"pose"+move+i+"3d");
+                            if(i==32 && clash) Capture(game,"contact"+move+"3d");
+                        }
+                        Debug.Log($"Motion {move} {clash} max reach {longest} jump {jump} angle {angle}");
+                        if(Vector3.Distance(start,game.view.transform.position)>.001f || longest>.586f || jump>.16f || angle>40)
+                            throw new Exception("Motion discontinuity");
+                    }
+                    Debug.Log("PASS step, recovery and arm continuity");
                     EditorApplication.Exit(0);
                 }
                 Debug.Log("PASS "+clicks[step-1]);

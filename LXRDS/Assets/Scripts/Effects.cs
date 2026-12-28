@@ -12,6 +12,16 @@ public partial class Game
     const float Contact=.46f;
     bool pendingImpact;
     Rig playerRig, enemyRig;
+    Vector3 stance;
+    [Range(0,.65f)] public float attackStep=.46f;
+
+    void StepForward(float t)
+    {
+        bool attack=Striking(Me) || (Me.last==Move.Skill && Me.ability==Ability.Bash);
+        float stride=attack?Ease(.12f,Contact,t)*(1-Ease(.58f,1,t)):0;
+        float lift=.032f*Mathf.Sin(Mathf.PI*stride)-.023f*stride;
+        view.transform.position=stance+new Vector3(0,lift,attackStep*stride);
+    }
     Image hitOverlay;
     Transform[] particles;
     Vector3[] velocities;
@@ -52,6 +62,7 @@ public partial class Game
     }
     void RememberPose()
     {
+        stance=view.transform.position;
         playerRig=new Rig(arms);
         PrepareTrails();
         enemyRig=new Rig(model);
@@ -91,6 +102,7 @@ public partial class Game
         float elapsed=AnimationSeconds+now-reveal;
         // Keep the contact frame nearly still for 100 ms, then blend back to guard.
         if(duel.clash) elapsed-=Mathf.Clamp(elapsed-Contact,0,.1f)*.94f;
+        StepForward(elapsed);
         float after=elapsed-Contact;
         if(pendingImpact && swingQueued && elapsed>=.316f)
         {

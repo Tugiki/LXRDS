@@ -47,6 +47,8 @@ LXRDS nesnesinin Game bileşeninde Combat feedback bölümünden Hurt Sound, Hur
 
 Rakip darbe aldığında zırhı kırmızı parlar ve RAKİP etiketi kaybettiği canı gösterir. Sen darbe aldığında SEN etiketi görünür, ekranın kenarları kızarır ve kamera kısa süre sarsılır. İki savaşçı aynı anda hasar alırsa iki işaret de görünür. Hasarsız çarpışmada ekran kızarmaz.
 
+Saldırıda ve kalkan darbesinde kamera ellerle birlikte ileri gider, temas anında en ileri konuma ulaşır ve tur bitmeden başlangıç konumuna döner. Game bileşenindeki Attack Step alanının varsayılan değeri 0,46 Unity birimidir. Bu hareket hasar veya menzil hesabını değiştirmez.
+
 Game bileşeninde Red Screen ile kızarma yoğunluğunu, Shake ile sarsıntıyı, Trail Strength ile kılıç izini ayarlayabilirsin. Zırh parlaması sabit kırmızı kullanır. Yeni modeller Assets/Foundry klasöründe, sınıf ve ekipman prefabları Assets/Kit klasöründedir.
 
 ## Can barları ve geri sayım
