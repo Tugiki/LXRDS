@@ -95,13 +95,11 @@ public partial class Game
         axis=Vector3.Slerp(axis,new Vector3(.94f,.29f,-.37f),parry);
         if(!local && Striking(f))
         {
-            float rebound=duel.clash?Ease(Contact,.61f,time)*reset:0;
             // Drive the hands from the rotated chest, keeping the blade outside the torso.
             Vector3 carry=upper?
                 new Vector3(-.036f,Mathf.Lerp(.62f,.055f,arc),-.31f-.065f*Mathf.Sin(arc*Mathf.PI)):
                 new Vector3(.086f*coil-.024f,.135f+.14f*Mathf.Sin(arc*Mathf.PI),-.35f);
             Vector3 grip=actor.transform.InverseTransformPoint(actor.body.TransformPoint(carry));
-            grip.y+=.115f*rebound;
             p=Vector3.Lerp(new Vector3(-.085f,1.138f+breath,-.33f),grip,swing);
             p.y-=.085f*recoil;
             Vector3 aim;
@@ -116,16 +114,31 @@ public partial class Game
                 aim=new Vector3(Mathf.Sin(yaw),.2f+.28f*(1-arc),-Mathf.Cos(yaw));
             }
             axis=Vector3.Slerp(new Vector3(-.66f,.88f,-.12f),aim,swing);
-            axis=Vector3.Slerp(axis,new Vector3(side*.59f,.95f,-.37f),rebound);
         }
         if(duel.clash)
         {
-            float lockAmount=Ease(.315f,Contact,time)*(1-Ease(Contact+.02f,.73f,time));
+            float lockAmount=Ease(.315f,Contact,time);
             float sign=upper?1:-side;
             if(!local) actor.transform.localPosition+=Vector3.forward*(view.transform.position.z+3.50f)*Ease(.19f,Contact,time)*(1-Ease(.56f,.97f,time));
             p=Vector3.Lerp(p,new Vector3((local?-.3f:-.205f)*sign,local?1.11f:1.035f,local?-.54f:-.35f),lockAmount);
             Vector3 crossing=view.transform.position+new Vector3(0,.146f,1.79f);
             axis=Vector3.Slerp(axis,actor.transform.InverseTransformPoint(crossing)-p,lockAmount);
+            if(time>Contact)
+            {
+                // The mirrored rigs deflect toward opposite edges of the screen.
+                float t=time-Contact;
+                float kick=1-Mathf.Pow(1-Mathf.Clamp01(t/.155f),2);
+                float settle=Ease(.15f,.53f,t);
+                float lift=upper?.18f:.105f;
+                Vector3 back=local?new Vector3(-.157f*sign,1.08f+lift,-.385f):
+                    new Vector3(-.27f*sign,1.035f+lift,-.235f);
+                Vector3 away=new Vector3(-sign*(local?.093f:upper?.28f:.61f),upper?1:.78f,local?-.76f:-.28f);
+                p=Vector3.Lerp(p,back,kick);
+                axis=Vector3.Slerp(axis,away,kick);
+                p=Vector3.Lerp(p,local?new Vector3(-.157f,1.083f+breath,-.49f):
+                    new Vector3(-.085f,1.138f+breath,-.33f),settle);
+                axis=Vector3.Slerp(axis,local?new Vector3(-.08f,.612f,-1):new Vector3(-.66f,.88f,-.12f),settle);
+            }
         }
         Grip(actor,p,axis,local,.16f*bash);
     }

@@ -100,8 +100,14 @@ public partial class Game
     void Animate(float now)
     {
         float elapsed=AnimationSeconds+now-reveal;
-        // Keep the contact frame nearly still for 100 ms, then blend back to guard.
-        if(duel.clash) elapsed-=Mathf.Clamp(elapsed-Contact,0,.1f)*.94f;
+        // Slow only the blades, footwork and sparks. The server clock never changes.
+        if(duel.clash && elapsed>Contact)
+        {
+            float t=elapsed-Contact;
+            // 55% speed for 160 ms, smoothly return to full speed over 100 ms.
+            float blend=Mathf.Clamp01((t-.16f)/.1f);
+            elapsed-=.45f*(Mathf.Min(t,.16f)+.1f*blend*(1-.5f*blend));
+        }
         StepForward(elapsed);
         float after=elapsed-Contact;
         if(pendingImpact && swingQueued && elapsed>=.316f)
@@ -134,7 +140,7 @@ public partial class Game
         Pose(enemyRig,Rival,elapsed,flash,recoil,false);
         SweepTrails(elapsed);
         ShowImpact(after,now);
-        float age=AnimationSeconds+now-reveal-Contact;
+        float age=after;
         if(duel.clash && age>=0)
         {
             float kick=1-Ease(0,.19f,age);

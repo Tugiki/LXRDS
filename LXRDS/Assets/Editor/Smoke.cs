@@ -120,7 +120,8 @@ public static class Smoke
                         duel.fighters[0].last=clash?move:Move.None;
                         duel.fighters[1].last=move;
                         duel.clash=clash;
-                        float longest=0, jump=0, angle=0;
+                        float longest=0, jump=0, angle=0, gap=0;
+                        var blade=((Hero)typeof(Game).GetField("arms",flags).GetValue(game)).mounts[0];
                         Vector3 prev=Vector3.zero;
                         Quaternion rotation=Quaternion.identity;
                         for(int i=0;i<=66;i++)
@@ -138,13 +139,24 @@ public static class Smoke
                             if(i==28 && Mathf.Abs(game.view.transform.position.z-start.z-(clash?game.attackStep:0))>.001f)
                                 throw new Exception("Step timing");
                             if((i==18 || i==28 || i==38) && !clash) Capture(game,"pose"+move+i+"3d");
-                            if(i==32 && clash) Capture(game,"contact"+move+"3d");
+                            if(i==28 && clash) Capture(game,"contact"+move+"3d");
+                            if(clash && (i==28 || i==41))
+                            {
+                                Vector3 point=blade.TransformPoint(Vector3.up*.68f);
+                                float separation=Vector3.Distance(point,hand.TransformPoint(Vector3.up*.68f));
+                                if(i==28) gap=separation;
+                                else
+                                {
+                                    if(separation<gap+.25f) throw new Exception("Blades failed to rebound");
+                                    Capture(game,"bounce"+move+"3d");
+                                }
+                            }
                         }
                         Debug.Log($"Motion {move} {clash} max reach {longest} jump {jump} angle {angle}");
                         if(Vector3.Distance(start,game.view.transform.position)>.001f || longest>.586f || jump>.16f || angle>40)
                             throw new Exception("Motion discontinuity");
                     }
-                    Debug.Log("PASS step, recovery and arm continuity");
+                    Debug.Log("PASS step, rebound, recovery and arm continuity");
                     EditorApplication.Exit(0);
                 }
                 Debug.Log("PASS "+clicks[step-1]);
